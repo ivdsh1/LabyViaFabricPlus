@@ -11,7 +11,11 @@ An unofficial LabyMod addon that fixes the functionality of the ViaFabricPlus mo
 # Installation
 
 To install the addon, simply build the JAR file or download the latest version from the Releases, then place it in the Addons folder in LabyMod.
+Next, download [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) for your appropriate version and put it into the Fabric mods folder.
 The addon works with any version from 1.8 to 1.21.11.
+
+> [!IMPORTANT]
+> This addon works best for downgrading versions. Switching from an older version to a newer one may sometimes not work properly!
 
 -----
 
