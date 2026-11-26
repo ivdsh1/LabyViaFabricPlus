@@ -1,38 +1,54 @@
-# Labymod ViaFabricPlus
-[![Release](https://img.shields.io/github/v/release/Xqedii/LabyViaFabricPlus)](https://github.com/Xqedii/LabyViaFabricPlus/releases/latest) 
-[![Discord](https://img.shields.io/badge/Discord-Join-7289DA?logo=discord&logoColor=white)](https://discord.com/invite/6JQfeQEB4W)
+# LabyViaFabricPlus
 
-**Fixes the functionality of ViaFabricPlus on LabyMod**
+Unofficial LabyMod 4 addon originally developed by [Xqedii](https://github.com/Xqedii/LabyViaFabricPlus). It uses the separately installed [ViaFabricPlus](https://modrinth.com/mod/viafabricplus), developed by ViaVersion contributors and Florian Reuth. GPL-3.0; see LICENSE.
 
-An unofficial LabyMod addon that fixes the functionality of the ViaFabricPlus mod, allowing version changes on servers.
+## Experimental compatibility
 
------
+| Component | Target |
+|---|---|
+| Minecraft Java | 26.3 |
+| LabyMod | 4 (50.3 Lunar) |
+| ViaFabricPlus | 5.1.4 |
+| Fabric Loader | Version required by ViaFabricPlus |
+| Java | 25 |
 
-# Installation
+This is an experimental source update. Client startup and multiplayer behavior require in-game verification. The previous global selector remains available on earlier client versions; the new per-server integration targets 26.3 only.
 
-To install the addon, simply build the JAR file or download the latest version from the Releases, then place it in the Addons folder in LabyMod.
-Next, download [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) for your appropriate version and put it into the Fabric mods folder.
-The addon works with any version from 1.8 to 1.21.11.
+## Installation
 
-> [!IMPORTANT]
-> This addon works best for downgrading versions. Switching from an older version to a newer one may sometimes not work properly!
+Build the addon or download a successful build artifact from [Actions](https://github.com/ivdsh1/LabyViaFabricPlus/actions). Put the release JAR in the LabyMod addons folder. Install ViaFabricPlus 5.1.4 in the Fabric mods directory for the same LabyMod profile. Restart the game. Avoid installing two copies of this addon or multiple protocol translators.
 
------
+## Settings
 
-# Settings
+The addon settings provide an enabled switch and a global protocol selector. Select **Use ViaFabricPlus selection** to leave the mod's global selection in control. Other values are applied on the next connection. Existing saved enum selections are retained.
 
-In the addon settings, you can toggle whether the addon is enabled or disabled.
-Below, you can select which version you want to use.
+For 26.3, set an explicit server protocol using the client command:
 
-<img width="1049" height="589" alt="image" src="https://github.com/user-attachments/assets/42981dab-378a-476b-941f-d402578e4e44" />
+- `/labyvfp example.org 25565 1.8.9`
+- `/labyvfp example.org 25565 26.3`
+- `/labyvfp example.org 25565 show`
+- `/labyvfp example.org 25565 clear`
 
------
+The host and port identify a server independently. Overrides are stored in `xqedii/servers.properties` under the LabyMod configuration directory. Use the exact hostname and port entered in the multiplayer screen. Clearing an override allows ViaFabricPlus's native server selection again.
 
-# Building
+## Build
 
-After cloning the repository, you can build the project with Gradle using `./gradlew build`.
-The .jar file will appear in `build/libs`
+Use JDK 25 and run `bash gradlew build --full-stacktrace`. The workflow uploads `build/libs/*-release.jar`. The wrapper and supported client list follow the official LabyMod addon template. No protocol translation dependency is packaged.
 
-You need JDK 17 or newer to build the project.
+## Diagnosis and test checklist
 
-> This addon uses the [ViaFabricPlus](https://github.com/ViaVersion/ViaFabricPlus) mod, created by florianreuth. The author of this addon is not a co-creator of the original mod.
+The original addon called the 4.x API only upon a settings change. ViaFabricPlus 5.1.4 exposes `api()` and applies server-specific data during ConnectScreen's connection thread. Its native selection is written to server NBT, and temporary protocol changes are restored after disconnect. LabyMod replacing server data could lose that metadata; this has not been reproduced in a running client.
+
+In 26.3 the addon attaches its own saved overrides to the actual server data before ViaFabricPlus reads it. The optional bridge reports missing, uninitialized or incompatible ViaFabricPlus once per warning. Explicit overrides are logged once per attempted connection.
+
+Verify in the LabyMod profile:
+
+1. Launch with both mods and inspect logs for addon recognition.
+2. Save an override for a 1.8.x test server; connect, disconnect and reconnect.
+3. Connect to a 26.3 server with its own explicit override.
+4. Repeat from direct connect and the LabyMod server list.
+5. Restart and check that both overrides persist.
+6. Clear the override and test ViaFabricPlus's own picker.
+7. Launch without ViaFabricPlus and verify graceful behavior.
+
+Report the client version, ViaFabricPlus version, addon build commit, selected protocol, connection path and relevant latest.log lines. Remove personal details before sharing.

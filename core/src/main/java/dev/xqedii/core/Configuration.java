@@ -13,7 +13,7 @@ public class Configuration extends AddonConfig {
   private final ConfigProperty<Boolean> enabled = new ConfigProperty<>(true);
 
   @DropdownSetting
-  private final ConfigProperty<MinecraftVersion> version = new ConfigProperty<>(MinecraftVersion.V1_21_1);
+  private final ConfigProperty<MinecraftVersion> version = new ConfigProperty<>(MinecraftVersion.VIAFABRICPLUS);
 
   @Override
   public ConfigProperty<Boolean> enabled() {

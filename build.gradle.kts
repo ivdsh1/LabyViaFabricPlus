@@ -1,20 +1,3 @@
-repositories {
-    mavenCentral()
-    maven("https://repo.viaversion.com")
-    maven("https://maven.lenni0451.net/everything")
-    maven("https://maven.terraformersmc.com/releases")
-    maven("https://maven.fabricmc.net/")
-    maven("https://jitpack.io") {
-        content {
-            includeGroup("com.github.oryxel1")
-        }
-    }
-}
-
-dependencies {
-    compileOnly("com.viaversion:viafabricplus:4.4.8")
-}
-
 plugins {
     id("net.labymod.labygradle")
     id("net.labymod.labygradle.addon")
@@ -23,7 +6,7 @@ plugins {
 val versions = providers.gradleProperty("net.labymod.minecraft-versions").get().split(";")
 
 group = "dev.xqedii"
-version = providers.environmentVariable("VERSION").getOrElse("3.0.0")
+version = providers.environmentVariable("VERSION").getOrElse("3.1.0-experimental.1")
 
 labyMod {
     defaultPackageName = "dev.xqedii"
@@ -41,7 +24,7 @@ labyMod {
         namespace = "xqedii"
         displayName = "LabyViaFabric+"
         author = "Xqedii"
-        description = "Allows you to change the LabyMod version in-game using ViaFabricPlus."
+        description = "Select server protocols using the installed ViaFabricPlus mod."
         minecraftVersion = "*"
         version = rootProject.version.toString()
     }
@@ -54,20 +37,8 @@ subprojects {
     group = rootProject.group
     version = rootProject.version
 
-    repositories {
-        mavenCentral()
-        maven("https://repo.viaversion.com")
-        maven("https://maven.lenni0451.net/everything")
-        maven("https://maven.terraformersmc.com/releases")
-        maven("https://maven.fabricmc.net/")
-        maven("https://jitpack.io") {
-            content {
-                includeGroup("com.github.oryxel1")
-            }
-        }
-    }
-
-    dependencies {
-        compileOnly("com.viaversion:viafabricplus:4.4.8")
+    extensions.findByType(JavaPluginExtension::class.java)?.apply {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 }

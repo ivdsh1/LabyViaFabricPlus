@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: 'corretto'
-          java-version: '21'
+          java-version: '25'
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
         with:
@@ -33,6 +33,11 @@ jobs:
             gradle-wrapper-${{ runner.os }}-
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+      - name: Verify protocol persistence
+        run: |
+          mkdir -p "$RUNNER_TEMP/protocol-tests"
+          javac -d "$RUNNER_TEMP/protocol-tests" core/src/main/java/dev/xqedii/core/{MinecraftVersion,ServerProtocols,ViaBridge}.java core/src/test/java/dev/xqedii/core/ServerProtocolsSmoke.java
+          java -cp "$RUNNER_TEMP/protocol-tests" dev.xqedii.core.ServerProtocolsSmoke
       - name: Build with Gradle
         run: ./gradlew build --full-stacktrace
       - name: Upload Artifact
@@ -40,3 +45,4 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/*-release.jar
+          if-no-files-found: error
