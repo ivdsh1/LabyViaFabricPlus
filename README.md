@@ -39,7 +39,7 @@ Use JDK 25 and run `bash gradlew build --full-stacktrace`. The workflow uploads 
 
 The original addon called the 4.x API only upon a settings change. ViaFabricPlus 5.1.4 exposes `api()` and applies server-specific data during ConnectScreen's connection thread. Its native selection is written to server NBT, and temporary protocol changes are restored after disconnect. LabyMod replacing server data could lose that metadata; this has not been reproduced in a running client.
 
-In 26.3 the addon attaches its own saved overrides to the actual server data before ViaFabricPlus reads it. The optional bridge reports missing, uninitialized or incompatible ViaFabricPlus once per warning. Explicit overrides are logged once per attempted connection.
+In 26.3 the addon attaches its own saved overrides to the actual server data before ViaFabricPlus reads it. The original server metadata is restored when connection preparation returns, so an addon override does not become a permanent ViaFabricPlus preference. The optional bridge reports missing, uninitialized or incompatible ViaFabricPlus once per warning. Explicit overrides are logged once per attempted connection.
 
 Verify in the LabyMod profile:
 

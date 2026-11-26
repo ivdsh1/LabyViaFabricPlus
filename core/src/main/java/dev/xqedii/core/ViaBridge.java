@@ -38,7 +38,7 @@ final class ViaBridge {
     setTarget.invoke(api, target);
   }
 
-  void setServer(Object serverData, Object target) throws ReflectiveOperationException {
+  ServerSelection setServer(Object serverData, Object target) throws ReflectiveOperationException {
     // Public 5.x API; the data is the exact instance used by ConnectScreen.
     ClassLoader loader = protocol.getClassLoader();
     Class<?> apiType = Class.forName("com.viaversion.viafabricplus.api.ViaFabricPlusAPI", true, loader);
@@ -47,12 +47,33 @@ final class ViaBridge {
     Object translation = apiType.getMethod("protocolTranslation").invoke(api);
     Class<?> dataType = Class.forName("net.minecraft.client.multiplayer.ServerData", true,
         serverData.getClass().getClassLoader());
-    translationType.getMethod("setServerVersion", dataType, protocol).invoke(translation, serverData, target);
+    Method getVersion = translationType.getMethod("serverVersion", dataType);
+    Method setVersion = translationType.getMethod("setServerVersion", dataType, protocol);
 
     // ViaFabricPlus 5.1.4 deliberately ignores per-server selections made before
     // vanilla direct connect. Clear this marker only for an explicit addon override.
     Class<?> access = Class.forName(
         "com.viaversion.viafabricplus.injection.access.core.IServerData", true, loader);
-    access.getMethod("viaFabricPlus$passDirectConnectScreen", boolean.class).invoke(serverData, false);
+    Method wasDirect = access.getMethod("viaFabricPlus$passedDirectConnectScreen");
+    Method markDirect = access.getMethod("viaFabricPlus$passDirectConnectScreen", boolean.class);
+    Object previousVersion = getVersion.invoke(translation, serverData);
+    boolean previousDirect = Boolean.TRUE.equals(wasDirect.invoke(serverData));
+    setVersion.invoke(translation, serverData, target);
+    try {
+      markDirect.invoke(serverData, false);
+    } catch (ReflectiveOperationException | RuntimeException e) {
+      setVersion.invoke(translation, serverData, previousVersion);
+      throw e;
+    }
+    return () -> {
+      if (getVersion.invoke(translation, serverData) == target) {
+        setVersion.invoke(translation, serverData, previousVersion);
+        markDirect.invoke(serverData, previousDirect);
+      }
+    };
+  }
+  @FunctionalInterface
+  interface ServerSelection {
+    void restore() throws ReflectiveOperationException;
   }
 }

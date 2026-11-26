@@ -44,26 +44,34 @@ public class LabyViaFabricPlus extends LabyAddon<Configuration> {
     applyGlobal();
   }
 
-  public void prepareConnection(String host, int port, Object serverData) {
+  public Runnable prepareConnection(String host, int port, Object serverData) {
     if (servers == null || !configuration().enabled().get()) {
-      return;
+      return () -> {};
     }
     applyGlobal();
     MinecraftVersion selected = servers.get(host, port);
     if (selected == null) {
-      return;
+      return () -> {};
     }
     try {
       ViaBridge bridge = new ViaBridge();
       Object target = bridge.resolve(selected);
       if (target == null) {
         warnOnce("Unknown protocol: " + selected, null);
-        return;
+        return () -> {};
       }
-      bridge.setServer(serverData, target);
+      ViaBridge.ServerSelection selection = bridge.setServer(serverData, target);
       logger().info("Selected per-server protocol " + selected + " for " + host + ":" + port);
+      return () -> {
+        try {
+          selection.restore();
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+          warnOnce("Could not restore ViaFabricPlus server selection", e);
+        }
+      };
     } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
       warnOnce("ViaFabricPlus per-server integration unavailable", e);
+      return () -> {};
     }
   }
 
