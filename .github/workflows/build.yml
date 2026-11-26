@@ -36,7 +36,7 @@ jobs:
       - name: Verify protocol persistence
         run: |
           mkdir -p "$RUNNER_TEMP/protocol-tests"
-          javac -d "$RUNNER_TEMP/protocol-tests" core/src/main/java/dev/xqedii/core/{MinecraftVersion,ServerProtocols,ViaBridge}.java core/src/test/java/dev/xqedii/core/ServerProtocolsSmoke.java
+          javac -d "$RUNNER_TEMP/protocol-tests" core/src/main/java/dev/xqedii/core/{MinecraftVersion,ServerProtocols,ViaBridge}.java tests/ServerProtocolsSmoke.java
           java -cp "$RUNNER_TEMP/protocol-tests" dev.xqedii.core.ServerProtocolsSmoke
       - name: Build with Gradle
         run: ./gradlew build --full-stacktrace
