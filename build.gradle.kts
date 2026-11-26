@@ -25,7 +25,7 @@ labyMod {
         displayName = "LabyViaFabric+"
         author = "Xqedii"
         description = "Select server protocols using the installed ViaFabricPlus mod."
-        minecraftVersion = "*"
+        minecraftVersion = if (versions.size == 1) versions.single() else "*"
         version = rootProject.version.toString()
     }
 }

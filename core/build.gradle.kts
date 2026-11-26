@@ -11,3 +11,9 @@ dependencies {
 labyModAnnotationProcessor {
     referenceType = ReferenceType.DEFAULT
 }
+
+tasks.named<ProcessResources>("processResources") {
+    from(rootProject.file("LICENSE")) {
+        into("META-INF")
+    }
+}

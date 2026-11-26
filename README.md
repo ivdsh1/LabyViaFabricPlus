@@ -16,7 +16,7 @@ This is an experimental source update. Client startup and multiplayer behavior r
 
 ## Installation
 
-Build the addon or download a successful build artifact from [Actions](https://github.com/ivdsh1/LabyViaFabricPlus/actions). Put the release JAR in the LabyMod addons folder. Install ViaFabricPlus 5.1.4 in the Fabric mods directory for the same LabyMod profile. Restart the game. Avoid installing two copies of this addon or multiple protocol translators.
+Build the addon or download a successful build artifact from [Actions](https://github.com/ivdsh1/LabyViaFabricPlus/actions). Put the release JAR in the LabyMod addons folder. Install ViaFabricPlus 5.1.4 in the Fabric mods directory for the same LabyMod profile. Restart the game. The addon requires local file-system access to store server preferences. Avoid installing two copies of this addon or multiple protocol translators.
 
 ## Settings
 
@@ -33,7 +33,7 @@ The host and port identify a server independently. Overrides are stored in `xqed
 
 ## Build
 
-Use JDK 25 and run `bash gradlew build --full-stacktrace`. The workflow uploads `build/libs/*-release.jar`. The wrapper and supported client list follow the official LabyMod addon template. No protocol translation dependency is packaged.
+Use JDK 25 and run `bash gradlew build createReleaseJar -Pnet.labymod.minecraft-versions=26.3 --full-stacktrace` for the experimental 26.3 artifact. Omit the version property to build every registered client version. The workflow uploads `build/libs/*-release.jar`. The wrapper and supported client list follow the official LabyMod addon template. No protocol translation dependency is packaged.
 
 ## Diagnosis and test checklist
 

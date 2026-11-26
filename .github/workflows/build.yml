@@ -39,7 +39,7 @@ jobs:
           javac -d "$RUNNER_TEMP/protocol-tests" core/src/main/java/dev/xqedii/core/{MinecraftVersion,ServerProtocols,ViaBridge}.java tests/ServerProtocolsSmoke.java
           java -cp "$RUNNER_TEMP/protocol-tests" dev.xqedii.core.ServerProtocolsSmoke
       - name: Build with Gradle
-        run: ./gradlew build --full-stacktrace
+        run: ./gradlew build createReleaseJar -Pnet.labymod.minecraft-versions=26.3 --full-stacktrace
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
